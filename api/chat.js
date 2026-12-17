@@ -1,9 +1,13 @@
-export default async function handler(req, res) {
+ export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(200).json({ reply: "DEBUG: GEMINI_API_KEY tidak terbaca" });
+    }
+
     const { messages } = req.body;
 
     const contents = messages.map((m) => ({
@@ -30,14 +34,12 @@ export default async function handler(req, res) {
 
     const data = await r.json();
     if (!r.ok) {
-      console.error(data);
-      return res.status(500).json({ error: "API error" });
+      return res.status(200).json({ reply: "DEBUG: " + JSON.stringify(data) });
     }
 
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "DEBUG: balasan kosong " + JSON.stringify(data);
     res.status(200).json({ reply });
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "Server error" });
+    res.status(200).json({ reply: "DEBUG: " + e.message });
   }
-}
+ }
