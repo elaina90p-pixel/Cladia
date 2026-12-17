@@ -5,6 +5,11 @@ const STYLES = {
   kalem: "Gaya bicaramu kalem, tenang, dan lembut.",
 };
 
+const URL =
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -26,25 +31,31 @@ export default async function handler(req, res) {
       "Kamu Cladia, asisten AI yang ramah. Jawab dalam bahasa Indonesia. " +
       (STYLES[style] || STYLES.santai);
 
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents,
+    });
+
+    let r, data;
+    for (let i = 0; i < 3; i++) {
+      r = await fetch(URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": process.env.GEMINI_API_KEY,
         },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents,
-        }),
-      }
-    );
+        body,
+      });
+      data = await r.json();
+      if (r.ok || (r.status !== 503 && r.status !== 429)) break;
+      await sleep(1000 * (i + 1));
+    }
 
-    const data = await r.json();
     if (!r.ok) {
       console.error(JSON.stringify(data));
-      return res.status(500).json({ error: "Gemini error: " + (data.error?.message || "unknown") });
+      return res
+        .status(500)
+        .json({ error: "Gemini error: " + (data.error?.message || "unknown") });
     }
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
