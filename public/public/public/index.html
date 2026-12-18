@@ -1013,5 +1013,29 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigato
   }catch(e){}
 })();
 </script>
+  <script>
+(function(){
+  const s = document.getElementById('syncBtn');
+  if(!s) return;
+  const b = document.createElement('button');
+  b.textContent = '🔎 Tes sinkron';
+  b.style.cssText = 'display:block;width:100%;margin:8px 0 0;padding:9px 14px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer';
+  s.parentNode.insertBefore(b, s.nextSibling);
+  b.onclick = async () => {
+    b.textContent = 'Menguji…';
+    try{
+      const r = await fetch('/api/sync', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({action:'pull', owner: load('cl-sync')})
+      });
+      const t = await r.text();
+      b.textContent = r.status + ' ' + t.slice(0, 80);
+    }catch(e){
+      b.textContent = 'Error: ' + String(e.message).slice(0, 60);
+    }
+  };
+})();
+</script>
 </body>
 </html>
