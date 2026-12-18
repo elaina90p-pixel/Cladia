@@ -8,6 +8,11 @@ const STYLES = {
 const URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
+// Jenis lampiran yang diterima (dikirim dari tombol + di tampilan)
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "audio/wav"];
+const MAX_FILES = 12;
+const MAX_FILE_CHARS = 4000000;
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export default async function handler(req, res) {
@@ -20,12 +25,27 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "GEMINI_API_KEY belum diatur" });
     }
 
-    const { messages, style } = req.body;
+    const { messages, style } = req.body || {};
+    if (!Array.isArray(messages) || !messages.length) {
+      return res.status(400).json({ error: "Pesan kosong" });
+    }
 
-    const contents = messages.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
-    }));
+    const contents = messages.map((m) => {
+      const parts = [{ text: String(m.content || "") }];
+      if (m.role !== "assistant" && Array.isArray(m.files)) {
+        for (const f of m.files.slice(0, MAX_FILES)) {
+          if (
+            f &&
+            ALLOWED.includes(f.mime) &&
+            typeof f.data === "string" &&
+            f.data.length < MAX_FILE_CHARS
+          ) {
+            parts.push({ inlineData: { mimeType: f.mime, data: f.data } });
+          }
+        }
+      }
+      return { role: m.role === "assistant" ? "model" : "user", parts };
+    });
 
     const system =
       "Kamu Cladia, asisten AI yang ramah. Jawab dalam bahasa Indonesia. " +
@@ -68,4 +88,4 @@ export default async function handler(req, res) {
     console.error(e);
     res.status(500).json({ error: "Server error: " + e.message });
   }
-}
+  }
