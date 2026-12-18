@@ -644,5 +644,63 @@ document.getElementById('memClear').onclick = ()=>{ memory = ''; store('cl-memor
 applyTheme(); render(); renderMem(); restore();
 if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
 </script>
+  <style>
+#callBtn{position:fixed;left:16px;bottom:16px;width:52px;height:52px;border-radius:50%;border:0;background:#4a7be8;color:#fff;font-size:22px;z-index:9998}
+#callScreen{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9999}
+#callScreen.on{display:flex}
+#orb{width:200px;height:200px;border-radius:50%;background:linear-gradient(160deg,#4a7be8 0%,#4a7be8 35%,#eef2ff 65%,#b9c8ff 100%);animation:idle 3s ease-in-out infinite}
+#orb.listen{animation:listen 1s ease-in-out infinite}
+#orb.speak{animation:speak .5s ease-in-out infinite}
+#orb.think{animation:think 1.2s ease-in-out infinite}
+@keyframes idle{50%{transform:scale(1.04)}}
+@keyframes listen{50%{transform:scale(1.15)}}
+@keyframes speak{50%{transform:scale(1.28)}}
+@keyframes think{50%{opacity:.5}}
+#callStatus{color:#aab;margin-top:28px;font-size:16px}
+#callEnd{position:absolute;bottom:40px;width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#000;font-size:28px}
+</style>
+
+<button id="callBtn">📞</button>
+<div id="callScreen">
+  <div id="orb"></div>
+  <div id="callStatus"></div>
+  <button id="callEnd">✕</button>
+</div>
+
+<script>
+(function(){
+  const cs=document.getElementById('callScreen');
+  const orb=document.getElementById('orb');
+  const st=document.getElementById('callStatus');
+  let timer;
+
+  function cek(f){ try{ return f(); }catch(e){ return false; } }
+
+  function update(){
+    const bicara=cek(()=>speaking);
+    const mikir=cek(()=>busy);
+    const dengar=cek(()=>mic.classList.contains('rec'));
+    const aktif=cek(()=>talkMode);
+    if(!aktif){ tutup(false); return; }
+    orb.className = bicara?'speak':mikir?'think':dengar?'listen':'';
+    st.textContent = bicara?'Berbicara...':mikir?'Mikir...':dengar?'Mendengarkan...':'';
+  }
+
+  function buka(){
+    cs.classList.add('on');
+    try{ startTalk(); }catch(e){ st.textContent='Fitur telpon belum siap'; }
+    timer=setInterval(update,200);
+  }
+
+  function tutup(stop){
+    clearInterval(timer);
+    cs.classList.remove('on');
+    if(stop){ try{ stopTalk(); }catch(e){} }
+  }
+
+  document.getElementById('callBtn').onclick=buka;
+  document.getElementById('callEnd').onclick=()=>tutup(true);
+})();
+  </script>
 </body>
 </html>
