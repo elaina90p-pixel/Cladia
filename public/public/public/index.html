@@ -910,5 +910,108 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigato
   }catch(e){}
 })();
 </script>
+  <script>
+(function(){
+  try{
+    const list = document.getElementById('chatList');
+    if(!list || document.getElementById('syncBtn')) return;
+    const KEY = 'cl-sync';
+    let owner = load(KEY);
+    if(!owner || owner.length < 20){ owner = crypto.randomUUID(); store(KEY, owner); }
+
+    async function api(body){
+      const r = await fetch('/api/sync', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(Object.assign({owner: owner}, body))
+      });
+      if(!r.ok) throw new Error('sync');
+      return r.json();
+    }
+
+    function pack(c){
+      return {
+        chat_id: c.id, title: c.title || '', ts: c.ts || 0,
+        msgs: (c.msgs || []).map(m => ({role: m.role, content: String(m.content || '')})),
+        deleted: false
+      };
+    }
+
+    function merge(rem){
+      let ubah = false;
+      rem.forEach(r => {
+        const i = chats.findIndex(c => c.id === r.chat_id);
+        const rts = Number(r.ts) || 0;
+        if(r.deleted){
+          if(i >= 0 && (chats[i].ts || 0) <= rts && r.chat_id !== curId){ chats.splice(i,1); ubah = true; }
+        } else if(i < 0){
+          chats.push({id: r.chat_id, title: r.title, ts: rts, msgs: r.msgs || []}); ubah = true;
+        } else if(rts > (chats[i].ts || 0) && r.chat_id !== curId){
+          chats[i] = Object.assign({}, chats[i], {title: r.title, ts: rts, msgs: r.msgs || []}); ubah = true;
+        }
+      });
+      if(ubah){
+        chats.sort((a,b) => (b.ts||0) - (a.ts||0));
+        chats = chats.slice(0, 30);
+        store('cl-chats', JSON.stringify(chats));
+        renderChats();
+      }
+    }
+
+    async function sinkron(){
+      const data = await api({action:'pull'});
+      const rem = data.chats || [];
+      const peta = new Map(rem.map(r => [r.chat_id, Number(r.ts) || 0]));
+      merge(rem);
+      const naik = chats.filter(c => !peta.has(c.id) || (c.ts || 0) > peta.get(c.id));
+      for(let i = 0; i < naik.length; i += 5){
+        await api({action:'push', chats: naik.slice(i, i+5).map(pack)});
+      }
+    }
+
+    const btn = document.createElement('button');
+    btn.id = 'syncBtn';
+    btn.textContent = '🔄 Sinkron';
+    btn.style.cssText = 'display:block;width:100%;margin:8px 0 0;padding:9px 14px;border:1px solid var(--border);border-radius:12px;background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer';
+    list.parentNode.insertBefore(btn, list.nextSibling);
+
+    async function jalan(){
+      btn.textContent = '🔄 Menyinkron…';
+      try{ await sinkron(); btn.textContent = '✓ Tersinkron'; }
+      catch(e){ btn.textContent = '⚠ Gagal sinkron, coba lagi'; }
+    }
+
+    btn.onclick = () => {
+      const k = prompt('Kode sinkron kamu (salin untuk HP lain).\nUntuk menyambung ke HP lain, ganti dengan kode dari HP itu lalu OK:', owner);
+      if(k && k.trim().length >= 20 && k.trim() !== owner){ owner = k.trim(); store(KEY, owner); }
+      jalan();
+    };
+
+    let tm;
+    function kirimNanti(){
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        const c = chats.find(x => x.id === curId);
+        if(c) api({action:'push', chats:[pack(c)]}).then(() => { btn.textContent = '✓ Tersinkron'; }).catch(() => {});
+      }, 1500);
+    }
+
+    const s0 = window.saveHist;
+    window.saveHist = function(){ const r = s0.apply(this, arguments); kirimNanti(); return r; };
+
+    const d0 = window.delChat;
+    window.delChat = function(id){
+      const n = chats.length;
+      const r = d0.apply(this, arguments);
+      if(chats.length < n){
+        api({action:'push', chats:[{chat_id:id, title:'', ts:Date.now(), msgs:null, deleted:true}]}).catch(() => {});
+      }
+      return r;
+    };
+
+    jalan();
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
