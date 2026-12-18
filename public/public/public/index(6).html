@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cladia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#212121">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cladia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#fff;--surface:#f4f4f4;--text:#0d0d0d;--muted:#6b6b6b;--border:#e3e3e3;--side:#f9f9f9;--codebg:#e8efff;--codefg:#1d4ed8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#212121;--surface:#2f2f2f;--text:#ececec;--muted:#b4b4b4;--border:#3a3a3a;--side:#171717;--codebg:#26324d;--codefg:#8ab4f8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#212121;--surface:#2f2f2f;--text:#ececec;--muted:#b4b4b4;--border:#3a3a3a;--side:#171717;--codebg:#26324d;--codefg:#8ab4f8;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;font-size:16px}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:52px;flex:none}
+header button{background:none;border:0;color:var(--text);font-size:20px;cursor:pointer;height:44px}
+.title{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px}
+.logo{width:26px;height:26px;border-radius:7px;object-fit:cover}
+#log{flex:1;overflow-y:auto;padding:8px 16px 16px}
+#col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px;min-height:100%}
+.msg{line-height:1.65;word-wrap:break-word}
+.msg.user{font-size:17px;align-self:flex-end;max-width:82%;background:var(--surface);border-radius:22px;padding:10px 16px;white-space:pre-wrap}
+.wrap{display:flex;gap:12px;align-items:flex-start;width:100%}
+.av{width:30px;height:30px;border-radius:8px;flex:none;margin-top:2px}
+.body{flex:1;min-width:0}
+.msg.bot{padding:2px 0;font-family:"Newsreader",ui-serif,Georgia,Cambria,"Times New Roman",serif;font-size:19px;line-height:1.55;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+.msg.bot p{margin:0 0 .95em}
+.msg.bot>*:last-child{margin-bottom:0}
+.msg.bot ul,.msg.bot ol{margin:.1em 0 .95em;padding-left:1.55em}
+.msg.bot li{margin:.4em 0;padding-left:.15em}
+.msg.bot li::marker{color:var(--text)}
+.msg.bot strong{font-weight:600}
+.msg.bot h4{margin:1em 0 .4em;font-size:1.08em;font-weight:600}
+.msg.bot pre{background:var(--surface);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:.4em 0 .8em}
+.msg.bot code{background:var(--codebg);color:var(--codefg);padding:2px 6px;border-radius:7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78em}
+.msg.bot pre code{background:none;padding:0;color:inherit}
+.acts{margin-top:6px;margin-left:-8px;display:flex;gap:2px}
+.acts svg{display:block}
+.acts button{background:none;border:0;color:var(--muted);cursor:pointer;padding:8px 10px;border-radius:10px}
+.acts button:active{background:var(--surface)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--text);animation:p 1s infinite;margin-top:8px}
+@keyframes p{50%{opacity:.3;transform:scale(.8)}}
+.hint{margin:auto;text-align:center;padding:24px 0}
+.big{width:68px;height:68px;border-radius:18px;margin:0 auto 14px;display:block}
+.hint h2{font-size:24px;font-weight:600;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:none;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 14px;cursor:pointer;font:inherit;font-size:14px}
+footer{padding:6px 12px 8px;flex:none}
+.comp{max-width:760px;margin:0 auto;background:var(--surface);border-radius:28px;display:flex;align-items:flex-end;gap:6px;padding:8px 8px 8px 18px}
+textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:8px 0;max-height:140px;line-height:1.4}
+textarea::placeholder{color:var(--muted)}
+#mic{display:none;background:none;border:0;color:var(--text);font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer}
+#mic.show{display:block}
+#talk{display:none;background:none;border:0;color:var(--text);font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer}
+#talk.show{display:block}
+#talk.on{background:#2d7ff9;color:#fff}
+#mic.rec{background:#e5484d;color:#fff}
+#send{background:var(--text);color:var(--bg);border:0;border-radius:50%;width:38px;height:38px;font-size:19px;font-weight:700;cursor:pointer;flex:none}
+#send:disabled{opacity:.35}
+.note{text-align:center;color:var(--muted);font-size:11px;margin:8px 0 0}
+#down{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom,0px));width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--text);border:1px solid var(--border);font-size:18px;display:none;cursor:pointer;z-index:10}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,85%);background:var(--side);border-right:1px solid var(--border);transform:translateX(-100%);transition:transform .2s;z-index:21;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px 16px;overflow-y:auto;box-sizing:border-box}
+body.open #drawer{transform:none}
+body.open #scrim{display:block}
+.mi{display:block;width:100%;text-align:left;background:none;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:10px 12px;margin-bottom:8px;font:inherit;font-size:15px;cursor:pointer}
+.mi.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.row{display:flex;gap:8px}
+.row .mi{width:auto;flex:1;margin:0;text-align:center}
+#drawer h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.about{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+#voiceOpts select{margin-top:8px;background:var(--bg)}
+.mem{display:none;width:100%;box-sizing:border-box;min-height:140px;margin:8px 0;font-size:13px;background:var(--surface);border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Menu">☰</button>
+  <div class="title"><img class="logo" id="avh" alt=""><span>Cladia</span></div>
+  <button id="newTop" aria-label="Chat baru">✏️</button>
+</header>
+<div id="scrim"></div>
+<aside id="drawer">
+  <button class="mi" id="newChat">✏️ Chat baru</button>
+  <h3>Gaya bicara</h3>
+  <div id="styles"></div>
+  <h3>Tampilan</h3>
+  <div class="row" id="themes"></div>
+  <h3>Memori Cladia</h3>
+  <div class="row" id="memToggle"></div>
+  <button class="mi" id="memEdit" style="margin-top:8px">📝 Lihat / ubah memori</button>
+  <textarea id="memText" class="mem"></textarea>
+  <div class="row" id="memBtns" style="display:none"><button class="mi" id="memSave">Simpan</button><button class="mi" id="memClear">Hapus semua</button></div>
+  <h3>Suara Cladia</h3>
+  <div class="row" id="voice"></div>
+  <div id="voiceOpts"><select class="mi" id="voicePick" aria-label="Pilih suara"></select><select class="mi" id="ratePick" aria-label="Kecepatan suara"><option value="0.85">Pelan</option><option value="1">Kecepatan normal</option><option value="1.15">Cepat</option></select></div>
+  <h3>Tentang</h3>
+  <p class="about">Cladia adalah teman ngobrol AI yang santai. Jawabannya bisa keliru, jadi cek lagi hal yang penting ya.</p>
+</aside>
+<main id="log"><div id="col"></div></main>
+<button id="down" aria-label="Ke bawah">↓</button>
+<footer>
+  <div class="comp">
+    <textarea id="inp" rows="1" maxlength="2500" placeholder="Tanya Cladia apa saja…"></textarea>
+    <button id="talk" aria-label="Mode ngobrol">🎧</button>
+    <button id="mic" aria-label="Bicara">🎤</button>
+    <button id="send" aria-label="Kirim">↑</button>
+  </div>
+  <p class="note">Cladia bisa keliru. Cek lagi hal yang penting.</p>
+</footer>
+<script>
+const AV = '/icon-192.png?v=3';
+document.getElementById('avh').src = AV;
+const log = document.getElementById('log'), col = document.getElementById('col'), inp = document.getElementById('inp'), send = document.getElementById('send');
+const STYLES = { santai: '😎 Santai', imut: '🌸 Imut', sarkas: '😏 Sarkas', kalem: '🍃 Kalem' };
+let history = [], busy = false, style = 'santai', theme = 'auto', speakOn = false;
+let memory = '', memOn = true;
+function store(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+style = load('cl-style') || style; theme = load('cl-theme') || theme; speakOn = load('cl-voice') === '1';
+if (!STYLES[style]) style = 'santai';
+memory = load('cl-memory') || ''; memOn = load('cl-memon') !== '0';
+try { history = JSON.parse(load('cl-history') || '[]'); if (!Array.isArray(history)) history = []; } catch(e){ history = []; }
+function saveHist(){ store('cl-history', JSON.stringify(history.slice(-60))); }
+
+async function updateMemory(h){
+  if (!memOn || !h || h.length < 2) return;
+  const convo = h.slice(-6).map(m => (m.role === 'user' ? 'Pengguna: ' : 'Cladia: ') + m.content.slice(0, 300)).join('\n');
+  const prompt = 'Tugasmu: memperbarui catatan memori tentang pengguna.\n\nCatatan lama:\n' + (memory || '(kosong)') + '\n\nObrolan terbaru:\n' + convo + '\n\nTulis catatan memori terbaru sebagai daftar singkat (satu fakta per baris, diawali "- "), hanya fakta tetap tentang pengguna yang berguna untuk obrolan berikutnya, misalnya nama, hobi, preferensi, proyek, atau hal yang diminta untuk diingat. Gabungkan dengan catatan lama, buang yang usang atau dobel. Jangan simpan data sensitif seperti password, nomor kartu, atau nomor identitas. Maksimal 15 baris. Balas HANYA dengan daftar itu, tanpa kalimat pembuka. Jika tidak ada yang perlu disimpan, balas catatan lama apa adanya.';
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({messages:[{role:'user', content:prompt}], style:'kalem'})});
+    const data = await r.json();
+    if (r.ok && data.text) { memory = data.text.trim().slice(0, 1200); store('cl-memory', memory); }
+  } catch(e){}
+}
+
+// Format teks balasan (tebal, daftar, kode)
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inl(s){
+  s = esc(s);
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g, '$1<em>$2</em>');
+  return s;
+}
+function md(t){
+  let out = '';
+  t.split('```').forEach((p, i) => {
+    if (i % 2 === 1) {
+      const nl = p.indexOf('\n');
+      const code = nl > -1 && nl < 20 ? p.slice(nl + 1) : p;
+      out += '<pre><code>' + esc(code.replace(/\n$/, '')) + '</code></pre>';
+      return;
+    }
+    let list = null;
+    const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
+    p.split('\n').forEach(line => {
+      let m;
+      if ((m = line.match(/^\s*[-•]\s+(.*)/)) || (m = line.match(/^\s*\*\s+(.*)/))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += '<li>' + inl(m[1]) + '</li>'; }
+      else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += '<li>' + inl(m[1]) + '</li>'; }
+      else if ((m = line.match(/^#{1,4}\s+(.*)/))) { close(); out += '<h4>' + inl(m[1]) + '</h4>'; }
+      else if (line.trim() === '') { close(); }
+      else { close(); out += '<p>' + inl(line) + '</p>'; }
+    });
+    close();
+  });
+  return out;
+}
+
+function showHint(){
+  col.innerHTML = ''; inp.placeholder = 'Tanya Cladia apa saja…';
+  const h = document.createElement('div'); h.className = 'hint';
+  const big = document.createElement('img'); big.className = 'big'; big.src = AV; big.alt = 'Cladia'; h.appendChild(big);
+  const t = document.createElement('h2'); t.textContent = 'Apa yang bisa aku bantu hari ini?'; h.appendChild(t);
+  const c = document.createElement('div'); c.className = 'chips';
+  ['Kasih ide nama akun anime','Jelasin hal sulit dengan simpel','Bantu aku nulis caption','Ajarin aku hal baru'].forEach(x=>{
+    const b = document.createElement('button'); b.textContent = x; b.onclick = ()=>{ inp.value = x; go(); }; c.appendChild(b);
+  });
+  h.appendChild(c); col.appendChild(h);
+}
+function fixRegen(){
+  const all = col.querySelectorAll('.regen');
+  all.forEach(b => b.style.display = 'none');
+  if (all.length) all[all.length - 1].style.display = '';
+}
+function setBot(el, text){
+  el.innerHTML = md(text);
+  let acts = el.parentNode.querySelector('.acts');
+  if (!acts) { acts = document.createElement('div'); acts.className = 'acts'; el.parentNode.appendChild(acts); }
+  acts.innerHTML = '';
+  const ic = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const I = { copy: ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'), ok: ic('<path d="M5 12l5 5 9-10"/>'), play: ic('<path d="M7 5l12 7-12 7z"/>'), regen: ic('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>') };
+  const mkb = (label, icon, fn, cls) => { const b = document.createElement('button'); b.innerHTML = icon; b.setAttribute('aria-label', label); b.title = label; if (cls) b.className = cls; b.onclick = () => fn(b); acts.appendChild(b); };
+  mkb('Salin', I.copy, async b => { try { await navigator.clipboard.writeText(text); b.innerHTML = I.ok; setTimeout(() => b.innerHTML = I.copy, 1500); } catch(e){ b.textContent = '!'; } });
+  mkb('Dengarkan', I.play, () => { if (!canSpeak) return; if (speechSynthesis.speaking) speechSynthesis.cancel(); else speak(text, true); });
+  mkb('Ulangi jawaban', I.regen, () => regen(), 'regen');
+  fixRegen();
+}
+function add(role, text){
+  const d = document.createElement('div'); d.className = 'msg ' + role;
+  if (role === 'bot') {
+    const w = document.createElement('div'); w.className = 'wrap';
+    const a = document.createElement('img'); a.className = 'av'; a.src = AV; a.alt = '';
+    const b = document.createElement('div'); b.className = 'body';
+    b.appendChild(d); w.appendChild(a); w.appendChild(b); col.appendChild(w);
+    if (text) setBot(d, text); else d.innerHTML = '<span class="dot"></span>';
+  } else { d.textContent = text; col.appendChild(d); }
+  log.scrollTop = log.scrollHeight; return d;
+}
+function restore(){
+  if (!history.length) { showHint(); return; }
+  col.innerHTML = ''; inp.placeholder = 'Balas Cladia';
+  history.forEach(m => add(m.role === 'user' ? 'user' : 'bot', m.content));
+  fixRegen();
+}
+function autosize(){ if (!inp.value) { inp.style.height = ''; return; } inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 140) + 'px'; }
+async function go(){
+  const text = inp.value.trim();
+  if (!text || busy) return;
+  const viaVoice = voiceInput; voiceInput = false;
+  if (!history.length) col.innerHTML = '';
+  if (rec && mic.classList.contains('rec')) rec.stop();
+  inp.value = ''; autosize(); busy = true; send.disabled = true;
+  add('user', text);
+  history.push({role:'user', content:text}); saveHist(); inp.placeholder = 'Balas Cladia';
+  let sent = history.slice(-30);
+  while (sent.length && sent[0].role !== 'user') sent.shift();
+  if (memOn && memory) sent = sent.map((m,i)=> i === 0 ? {role:'user', content:'[Catatan memori tentang pengguna. Pakai secara natural dan jangan disebut kecuali relevan:\n' + memory + ']\n\n' + m.content} : m);
+  const bubble = add('bot', '');
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({messages: sent, style})});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'error');
+    setBot(bubble, data.text);
+    history.push({role:'assistant', content:data.text}); saveHist();
+    speak(data.text, viaVoice);
+    if (history.filter(m => m.role === 'user').length % 4 === 0) updateMemory(history.slice());
+  } catch(e) {
+    history.pop(); saveHist();
+    bubble.textContent = e.message && e.message !== 'error' && !/fetch|JSON/i.test(e.message) ? e.message : 'Ups, Cladia lagi error. Coba kirim ulang.';
+  }
+  busy = false; send.disabled = false; log.scrollTop = log.scrollHeight; if (!talkMode) inp.focus();
+  if (talkMode && !speaking) setTimeout(listen, 500);
+}
+function regen(){
+  if (busy || history.length < 2 || history[history.length - 1].role !== 'assistant') return;
+  history.pop(); const u = history.pop(); saveHist(); restore(); inp.value = u.content; go();
+}
+const down = document.getElementById('down');
+log.addEventListener('scroll', () => { down.style.display = (log.scrollHeight - log.scrollTop - log.clientHeight > 160) ? 'block' : 'none'; });
+down.onclick = () => log.scrollTo({top: log.scrollHeight, behavior: 'smooth'});
+send.onclick = go;
+inp.addEventListener('input', autosize);
+inp.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); go(); }});
+
+const stylesEl = document.getElementById('styles'), themesEl = document.getElementById('themes'), voiceEl = document.getElementById('voice');
+function applyTheme(){ if (theme === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', theme); }
+function mk(parent, items, current, onPick){
+  parent.innerHTML = '';
+  items.forEach(([k,l])=>{ const b = document.createElement('button'); b.className = 'mi' + (k === current ? ' on' : ''); b.textContent = l; b.onclick = ()=>onPick(k); parent.appendChild(b); });
+}
+const canSpeak = 'speechSynthesis' in window;
+let voiceName = load('cl-voicename') || '', voiceRate = parseFloat(load('cl-rate')) || 1;
+const pickEl = document.getElementById('voicePick'), rateEl = document.getElementById('ratePick');
+function allVoices(){ try { return speechSynthesis.getVoices() || []; } catch(e){ return []; } }
+function fillVoices(){
+  if (!canSpeak) return;
+  const vs = allVoices(), idv = vs.filter(v => /^id/i.test(v.lang)), other = vs.filter(v => !/^id/i.test(v.lang));
+  const opt = (parent, val, label) => { const o = document.createElement('option'); o.value = val; o.textContent = label; parent.appendChild(o); };
+  const grp = (label, list) => { if (!list.length) return; const g = document.createElement('optgroup'); g.label = label; list.forEach(v => opt(g, v.name, v.name + ' (' + v.lang + ')')); pickEl.appendChild(g); };
+  pickEl.innerHTML = ''; opt(pickEl, '', 'Suara otomatis'); opt(pickEl, 'cloud', 'Suara Cladia (kloningan)');
+  grp('Bahasa Indonesia', idv); grp('Bahasa lain', other);
+  pickEl.value = voiceName; if (pickEl.selectedIndex < 0) pickEl.selectedIndex = 0;
+}
+rateEl.value = String(voiceRate); if (rateEl.selectedIndex < 0) rateEl.value = '1';
+pickEl.onchange = () => { voiceName = pickEl.value; store('cl-voicename', voiceName); speak('Halo, aku Cladia.', true); };
+rateEl.onchange = () => { voiceRate = parseFloat(rateEl.value) || 1; store('cl-rate', rateEl.value); speak('Halo, aku Cladia.', true); };
+if (canSpeak) { speechSynthesis.onvoiceschanged = fillVoices; fillVoices(); }
+function render(){
+  mk(stylesEl, Object.entries(STYLES), style, k=>{ style = k; store('cl-style', k); render(); });
+  mk(themesEl, [['auto','Otomatis'],['light','Terang'],['dark','Gelap']], theme, k=>{ theme = k; store('cl-theme', k); applyTheme(); render(); });
+  if (!canSpeak) { voiceEl.previousElementSibling.style.display = 'none'; voiceEl.style.display = 'none'; document.getElementById('voiceOpts').style.display = 'none'; return; }
+  mk(voiceEl, [['0','🎤 Saat pakai mic'],['1','🔊 Semua jawaban']], speakOn ? '1' : '0', k=>{ speakOn = k === '1'; store('cl-voice', k); if (!speakOn) speechSynthesis.cancel(); render(); });
+}
+let cloudAudio = null;
+let speaking = false, speakId = 0, talkMode = false, emptyRounds = 0;
+function endSpeech(id){ if (id !== speakId) return; speaking = false; if (talkMode) setTimeout(listen, 400); }
+async function cloudSpeak(t){
+  const id = ++speakId; speaking = true;
+  try {
+    if (cloudAudio) { cloudAudio.pause(); cloudAudio = null; }
+    speechSynthesis.cancel();
+    const clean = t.replace(/```[\s\S]*?```/g, '').replace(/[^\p{L}\p{N}\s.,!?'-]/gu, '').trim();
+    if (!clean) { endSpeech(id); return; }
+    const r = await fetch('/api/tts', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({text: clean})});
+    if (!r.ok) throw new Error('tts');
+    if (id !== speakId) return;
+    const url = URL.createObjectURL(await r.blob());
+    const a = new Audio(url); cloudAudio = a;
+    a.onended = a.onerror = () => { URL.revokeObjectURL(url); endSpeech(id); };
+    await a.play();
+  } catch(e){ if (id === speakId) speakLocal(t); }
+}
+function speak(t, force){
+  if ((!speakOn && !force) || !canSpeak) return;
+  if (talkMode) inp.placeholder = 'Cladia lagi ngomong…';
+  if (voiceName === 'cloud') { cloudSpeak(t); return; }
+  speakLocal(t);
+}
+function speakLocal(t){
+  const id = ++speakId;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?-]/gu, '')); u.lang = 'id-ID'; u.rate = voiceRate;
+    const v = voiceName && allVoices().find(x => x.name === voiceName); if (v) { u.voice = v; u.lang = v.lang; }
+    u.onend = u.onerror = () => endSpeech(id);
+    speaking = true; speechSynthesis.speak(u);
+  } catch(e){ speaking = false; }
+}
+function setOpen(o){ document.body.classList.toggle('open', o); }
+function newChat(){ setOpen(false); if (busy) return; const old = history.slice(); history = []; saveHist(); showHint(); updateMemory(old); }
+document.getElementById('menuBtn').onclick = ()=>setOpen(true);
+document.getElementById('scrim').onclick = ()=>setOpen(false);
+document.getElementById('newChat').onclick = newChat;
+document.getElementById('newTop').onclick = newChat;
+
+// Input suara lewat browser (Web Speech API)
+const mic = document.getElementById('mic'), talk = document.getElementById('talk');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, base = '', voiceInput = false;
+if (SR) {
+  rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = false;
+  mic.classList.add('show'); talk.classList.add('show');
+  rec.onresult = e => { voiceInput = true; let t = ''; for (const r of e.results) t += r[0].transcript; inp.value = (base + ' ' + t).trim(); autosize(); };
+  rec.onend = () => { mic.classList.remove('rec'); talkAfterListen(); };
+  rec.onerror = e => { mic.classList.remove('rec'); if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) stopTalk(); };
+  talk.onclick = () => { if (talkMode) stopTalk(); else startTalk(); };
+  mic.onclick = () => {
+    if (talkMode) { stopTalk(); return; }
+    if (mic.classList.contains('rec')) { rec.stop(); return; }
+    base = inp.value.trim(); mic.classList.add('rec');
+    try { rec.start(); } catch(e){ mic.classList.remove('rec'); }
+  };
+}
+
+function startTalk(){ if (!rec) return; talkMode = true; emptyRounds = 0; talk.classList.add('on'); setOpen(false); listen(); }
+function stopTalk(){
+  talkMode = false; emptyRounds = 0; speakId++; speaking = false; talk.classList.remove('on'); mic.classList.remove('rec');
+  try { rec.stop(); } catch(e){}
+  try { speechSynthesis.cancel(); } catch(e){}
+  if (cloudAudio) { cloudAudio.pause(); cloudAudio = null; }
+  inp.placeholder = 'Balas Cladia';
+}
+function listen(){
+  if (!talkMode || busy || speaking || mic.classList.contains('rec')) return;
+  base = ''; inp.value = ''; voiceInput = false; autosize();
+  mic.classList.add('rec'); inp.placeholder = 'Mendengarkan…';
+  try { rec.start(); } catch(e){ mic.classList.remove('rec'); }
+}
+function talkAfterListen(){
+  if (!talkMode || busy || speaking) return;
+  if (voiceInput && inp.value.trim()) { emptyRounds = 0; go(); return; }
+  if (++emptyRounds >= 3) { stopTalk(); return; }
+  setTimeout(listen, 300);
+}
+
+const memText = document.getElementById('memText'), memBtns = document.getElementById('memBtns');
+function renderMem(){ mk(document.getElementById('memToggle'), [['1','🧠 Nyala'],['0','Mati']], memOn ? '1' : '0', k=>{ memOn = k === '1'; store('cl-memon', k); renderMem(); }); }
+document.getElementById('memEdit').onclick = ()=>{
+  const open = memText.style.display === 'block';
+  memText.style.display = open ? 'none' : 'block'; memBtns.style.display = open ? 'none' : 'flex';
+  if (!open) memText.value = memory || '';
+};
+document.getElementById('memSave').onclick = ()=>{ memory = memText.value.trim().slice(0, 1200); store('cl-memory', memory); memText.style.display = 'none'; memBtns.style.display = 'none'; };
+document.getElementById('memClear').onclick = ()=>{ memory = ''; store('cl-memory', ''); memText.value = ''; };
+applyTheme(); render(); renderMem(); restore();
+if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
