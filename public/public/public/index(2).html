@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cladia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#212121">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cladia">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--bg:#fff;--surface:#f4f4f4;--text:#0d0d0d;--muted:#6b6b6b;--border:#e3e3e3;--side:#f9f9f9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#212121;--surface:#2f2f2f;--text:#ececec;--muted:#b4b4b4;--border:#3a3a3a;--side:#171717;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#212121;--surface:#2f2f2f;--text:#ececec;--muted:#b4b4b4;--border:#3a3a3a;--side:#171717;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;font-size:16px}
+header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:52px;flex:none}
+header button{background:none;border:0;color:var(--text);font-size:20px;cursor:pointer;height:44px}
+.title{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px}
+.logo{width:26px;height:26px;border-radius:7px;object-fit:cover}
+#log{flex:1;overflow-y:auto;padding:8px 16px 16px}
+#col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px;min-height:100%}
+.msg{line-height:1.65;word-wrap:break-word}
+.msg.user{align-self:flex-end;max-width:82%;background:var(--surface);border-radius:22px;padding:10px 16px;white-space:pre-wrap}
+.wrap{display:flex;gap:12px;align-items:flex-start;width:100%}
+.av{width:30px;height:30px;border-radius:8px;flex:none;margin-top:2px}
+.body{flex:1;min-width:0}
+.msg.bot{padding:2px 0}
+.msg.bot p{margin:0 0 .8em}
+.msg.bot>*:last-child{margin-bottom:0}
+.msg.bot ul,.msg.bot ol{margin:.2em 0 .8em;padding-left:1.4em}
+.msg.bot li{margin:.2em 0}
+.msg.bot h4{margin:.8em 0 .3em;font-size:1.05em}
+.msg.bot pre{background:var(--surface);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:.4em 0 .8em}
+.msg.bot code{background:var(--surface);padding:2px 5px;border-radius:6px;font-size:.9em}
+.msg.bot pre code{background:none;padding:0}
+.acts{margin-top:6px}
+.acts button{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.acts button:active{background:var(--surface)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--text);animation:p 1s infinite;margin-top:8px}
+@keyframes p{50%{opacity:.3;transform:scale(.8)}}
+.hint{margin:auto;text-align:center;padding:24px 0}
+.big{width:68px;height:68px;border-radius:18px;margin:0 auto 14px;display:block}
+.hint h2{font-size:24px;font-weight:600;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:none;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 14px;cursor:pointer;font:inherit;font-size:14px}
+footer{padding:6px 12px 8px;flex:none}
+.comp{max-width:760px;margin:0 auto;background:var(--surface);border-radius:28px;display:flex;align-items:flex-end;gap:6px;padding:8px 8px 8px 18px}
+textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:8px 0;max-height:140px;line-height:1.4}
+textarea::placeholder{color:var(--muted)}
+#mic{display:none;background:none;border:0;color:var(--text);font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer}
+#mic.show{display:block}
+#mic.rec{background:#e5484d;color:#fff}
+#send{background:var(--text);color:var(--bg);border:0;border-radius:50%;width:38px;height:38px;font-size:19px;font-weight:700;cursor:pointer;flex:none}
+#send:disabled{opacity:.35}
+.note{text-align:center;color:var(--muted);font-size:11px;margin:8px 0 0}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,85%);background:var(--side);border-right:1px solid var(--border);transform:translateX(-100%);transition:transform .2s;z-index:21;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px 16px;overflow-y:auto;box-sizing:border-box}
+body.open #drawer{transform:none}
+body.open #scrim{display:block}
+.mi{display:block;width:100%;text-align:left;background:none;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:10px 12px;margin-bottom:8px;font:inherit;font-size:15px;cursor:pointer}
+.mi.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.row{display:flex;gap:8px}
+.row .mi{width:auto;flex:1;margin:0;text-align:center}
+#drawer h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.about{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.mem{display:none;width:100%;box-sizing:border-box;min-height:140px;margin:8px 0;font-size:13px;background:var(--surface);border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Menu">☰</button>
+  <div class="title"><img class="logo" id="avh" alt=""><span>Cladia</span></div>
+  <button id="newTop" aria-label="Chat baru">✏️</button>
+</header>
+<div id="scrim"></div>
+<aside id="drawer">
+  <button class="mi" id="newChat">✏️ Chat baru</button>
+  <h3>Gaya bicara</h3>
+  <div id="styles"></div>
+  <h3>Tampilan</h3>
+  <div class="row" id="themes"></div>
+  <h3>Memori Cladia</h3>
+  <div class="row" id="memToggle"></div>
+  <button class="mi" id="memEdit" style="margin-top:8px">📝 Lihat / ubah memori</button>
+  <textarea id="memText" class="mem"></textarea>
+  <div class="row" id="memBtns" style="display:none"><button class="mi" id="memSave">Simpan</button><button class="mi" id="memClear">Hapus semua</button></div>
+  <h3>Suara Cladia</h3>
+  <div class="row" id="voice"></div>
+  <h3>Tentang</h3>
+  <p class="about">Cladia adalah teman ngobrol AI yang santai. Jawabannya bisa keliru, jadi cek lagi hal yang penting ya.</p>
+</aside>
+<main id="log"><div id="col"></div></main>
+<footer>
+  <div class="comp">
+    <textarea id="inp" rows="1" maxlength="2500" placeholder="Tanya Cladia apa saja…"></textarea>
+    <button id="mic" aria-label="Bicara">🎤</button>
+    <button id="send" aria-label="Kirim">↑</button>
+  </div>
+  <p class="note">Cladia bisa keliru. Cek lagi hal yang penting.</p>
+</footer>
+<script>
+const AV = '/icon-192.png?v=3';
+document.getElementById('avh').src = AV;
+const log = document.getElementById('log'), col = document.getElementById('col'), inp = document.getElementById('inp'), send = document.getElementById('send');
+const STYLES = { santai: '😎 Santai', imut: '🌸 Imut', sarkas: '😏 Sarkas', kalem: '🍃 Kalem' };
+let history = [], busy = false, style = 'santai', theme = 'auto', speakOn = false;
+let memory = '', memOn = true;
+function store(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+style = load('cl-style') || style; theme = load('cl-theme') || theme; speakOn = load('cl-voice') === '1';
+if (!STYLES[style]) style = 'santai';
+memory = load('cl-memory') || ''; memOn = load('cl-memon') !== '0';
+try { history = JSON.parse(load('cl-history') || '[]'); if (!Array.isArray(history)) history = []; } catch(e){ history = []; }
+function saveHist(){ store('cl-history', JSON.stringify(history.slice(-60))); }
+
+async function updateMemory(h){
+  if (!memOn || !h || h.length < 2) return;
+  const convo = h.slice(-6).map(m => (m.role === 'user' ? 'Pengguna: ' : 'Cladia: ') + m.content.slice(0, 300)).join('\n');
+  const prompt = 'Tugasmu: memperbarui catatan memori tentang pengguna.\n\nCatatan lama:\n' + (memory || '(kosong)') + '\n\nObrolan terbaru:\n' + convo + '\n\nTulis catatan memori terbaru sebagai daftar singkat (satu fakta per baris, diawali "- "), hanya fakta tetap tentang pengguna yang berguna untuk obrolan berikutnya, misalnya nama, hobi, preferensi, proyek, atau hal yang diminta untuk diingat. Gabungkan dengan catatan lama, buang yang usang atau dobel. Jangan simpan data sensitif seperti password, nomor kartu, atau nomor identitas. Maksimal 15 baris. Balas HANYA dengan daftar itu, tanpa kalimat pembuka. Jika tidak ada yang perlu disimpan, balas catatan lama apa adanya.';
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({messages:[{role:'user', content:prompt}], style:'kalem'})});
+    const data = await r.json();
+    if (r.ok && data.text) { memory = data.text.trim().slice(0, 1200); store('cl-memory', memory); }
+  } catch(e){}
+}
+
+// Format teks balasan (tebal, daftar, kode)
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inl(s){
+  s = esc(s);
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g, '$1<em>$2</em>');
+  return s;
+}
+function md(t){
+  let out = '';
+  t.split('```').forEach((p, i) => {
+    if (i % 2 === 1) {
+      const nl = p.indexOf('\n');
+      const code = nl > -1 && nl < 20 ? p.slice(nl + 1) : p;
+      out += '<pre><code>' + esc(code.replace(/\n$/, '')) + '</code></pre>';
+      return;
+    }
+    let list = null;
+    const close = () => { if (list) { out += '</' + list + '>'; list = null; } };
+    p.split('\n').forEach(line => {
+      let m;
+      if ((m = line.match(/^\s*[-•]\s+(.*)/)) || (m = line.match(/^\s*\*\s+(.*)/))) { if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += '<li>' + inl(m[1]) + '</li>'; }
+      else if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += '<li>' + inl(m[1]) + '</li>'; }
+      else if ((m = line.match(/^#{1,4}\s+(.*)/))) { close(); out += '<h4>' + inl(m[1]) + '</h4>'; }
+      else if (line.trim() === '') { close(); }
+      else { close(); out += '<p>' + inl(line) + '</p>'; }
+    });
+    close();
+  });
+  return out;
+}
+
+function showHint(){
+  col.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'hint';
+  const big = document.createElement('img'); big.className = 'big'; big.src = AV; big.alt = 'Cladia'; h.appendChild(big);
+  const t = document.createElement('h2'); t.textContent = 'Apa yang bisa aku bantu hari ini?'; h.appendChild(t);
+  const c = document.createElement('div'); c.className = 'chips';
+  ['Kasih ide nama akun anime','Jelasin hal sulit dengan simpel','Bantu aku nulis caption','Ajarin aku hal baru'].forEach(x=>{
+    const b = document.createElement('button'); b.textContent = x; b.onclick = ()=>{ inp.value = x; go(); }; c.appendChild(b);
+  });
+  h.appendChild(c); col.appendChild(h);
+}
+function setBot(el, text){
+  el.innerHTML = md(text);
+  let acts = el.parentNode.querySelector('.acts');
+  if (!acts) {
+    acts = document.createElement('div'); acts.className = 'acts';
+    const b = document.createElement('button'); b.textContent = '📋 Salin'; acts.appendChild(b);
+    el.parentNode.appendChild(acts);
+  }
+  const b = acts.querySelector('button');
+  b.onclick = async ()=>{ try { await navigator.clipboard.writeText(text); b.textContent = '✓ Tersalin'; setTimeout(()=>b.textContent = '📋 Salin', 1500); } catch(e){ b.textContent = 'Gagal menyalin'; } };
+}
+function add(role, text){
+  const d = document.createElement('div'); d.className = 'msg ' + role;
+  if (role === 'bot') {
+    const w = document.createElement('div'); w.className = 'wrap';
+    const a = document.createElement('img'); a.className = 'av'; a.src = AV; a.alt = '';
+    const b = document.createElement('div'); b.className = 'body';
+    b.appendChild(d); w.appendChild(a); w.appendChild(b); col.appendChild(w);
+    if (text) setBot(d, text); else d.innerHTML = '<span class="dot"></span>';
+  } else { d.textContent = text; col.appendChild(d); }
+  log.scrollTop = log.scrollHeight; return d;
+}
+function restore(){
+  if (!history.length) { showHint(); return; }
+  col.innerHTML = '';
+  history.forEach(m => add(m.role === 'user' ? 'user' : 'bot', m.content));
+}
+function autosize(){ if (!inp.value) { inp.style.height = ''; return; } inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 140) + 'px'; }
+async function go(){
+  const text = inp.value.trim();
+  if (!text || busy) return;
+  if (!history.length) col.innerHTML = '';
+  if (rec && mic.classList.contains('rec')) rec.stop();
+  inp.value = ''; autosize(); busy = true; send.disabled = true;
+  add('user', text);
+  history.push({role:'user', content:text}); saveHist();
+  let sent = history.slice(-30);
+  while (sent.length && sent[0].role !== 'user') sent.shift();
+  if (memOn && memory) sent = sent.map((m,i)=> i === 0 ? {role:'user', content:'[Catatan memori tentang pengguna. Pakai secara natural dan jangan disebut kecuali relevan:\n' + memory + ']\n\n' + m.content} : m);
+  const bubble = add('bot', '');
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({messages: sent, style})});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'error');
+    setBot(bubble, data.text);
+    history.push({role:'assistant', content:data.text}); saveHist();
+    speak(data.text);
+    if (history.filter(m => m.role === 'user').length % 4 === 0) updateMemory(history.slice());
+  } catch(e) {
+    history.pop(); saveHist();
+    bubble.textContent = e.message && e.message !== 'error' && !/fetch|JSON/i.test(e.message) ? e.message : 'Ups, Cladia lagi error. Coba kirim ulang.';
+  }
+  busy = false; send.disabled = false; log.scrollTop = log.scrollHeight; inp.focus();
+}
+send.onclick = go;
+inp.addEventListener('input', autosize);
+inp.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey && !('ontouchstart' in window)){ e.preventDefault(); go(); }});
+
+const stylesEl = document.getElementById('styles'), themesEl = document.getElementById('themes'), voiceEl = document.getElementById('voice');
+function applyTheme(){ if (theme === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', theme); }
+function mk(parent, items, current, onPick){
+  parent.innerHTML = '';
+  items.forEach(([k,l])=>{ const b = document.createElement('button'); b.className = 'mi' + (k === current ? ' on' : ''); b.textContent = l; b.onclick = ()=>onPick(k); parent.appendChild(b); });
+}
+const canSpeak = 'speechSynthesis' in window;
+function render(){
+  mk(stylesEl, Object.entries(STYLES), style, k=>{ style = k; store('cl-style', k); render(); });
+  mk(themesEl, [['auto','Otomatis'],['light','Terang'],['dark','Gelap']], theme, k=>{ theme = k; store('cl-theme', k); applyTheme(); render(); });
+  if (!canSpeak) { voiceEl.previousElementSibling.style.display = 'none'; voiceEl.style.display = 'none'; return; }
+  mk(voiceEl, [['0','🔇 Mati'],['1','🔊 Nyala']], speakOn ? '1' : '0', k=>{ speakOn = k === '1'; store('cl-voice', k); if (!speakOn) speechSynthesis.cancel(); render(); });
+}
+function speak(t){
+  if (!speakOn || !canSpeak) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?-]/gu, '')); u.lang = 'id-ID'; speechSynthesis.speak(u); } catch(e){}
+}
+function setOpen(o){ document.body.classList.toggle('open', o); }
+function newChat(){ setOpen(false); if (busy) return; const old = history.slice(); history = []; saveHist(); showHint(); updateMemory(old); }
+document.getElementById('menuBtn').onclick = ()=>setOpen(true);
+document.getElementById('scrim').onclick = ()=>setOpen(false);
+document.getElementById('newChat').onclick = newChat;
+document.getElementById('newTop').onclick = newChat;
+
+// Input suara lewat browser (Web Speech API)
+const mic = document.getElementById('mic');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, base = '';
+if (SR) {
+  rec = new SR(); rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = false;
+  mic.classList.add('show');
+  rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; inp.value = (base + ' ' + t).trim(); autosize(); };
+  rec.onend = () => mic.classList.remove('rec');
+  rec.onerror = () => mic.classList.remove('rec');
+  mic.onclick = () => {
+    if (mic.classList.contains('rec')) { rec.stop(); return; }
+    base = inp.value.trim(); mic.classList.add('rec');
+    try { rec.start(); } catch(e){ mic.classList.remove('rec'); }
+  };
+}
+
+const memText = document.getElementById('memText'), memBtns = document.getElementById('memBtns');
+function renderMem(){ mk(document.getElementById('memToggle'), [['1','🧠 Nyala'],['0','Mati']], memOn ? '1' : '0', k=>{ memOn = k === '1'; store('cl-memon', k); renderMem(); }); }
+document.getElementById('memEdit').onclick = ()=>{
+  const open = memText.style.display === 'block';
+  memText.style.display = open ? 'none' : 'block'; memBtns.style.display = open ? 'none' : 'flex';
+  if (!open) memText.value = memory || '';
+};
+document.getElementById('memSave').onclick = ()=>{ memory = memText.value.trim().slice(0, 1200); store('cl-memory', memory); memText.style.display = 'none'; memBtns.style.display = 'none'; };
+document.getElementById('memClear').onclick = ()=>{ memory = ''; store('cl-memory', ''); memText.value = ''; };
+applyTheme(); render(); renderMem(); restore();
+if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigator.serviceWorker.register('/sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
