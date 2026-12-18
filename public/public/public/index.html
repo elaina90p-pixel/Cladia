@@ -716,5 +716,37 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigato
   }catch(e){}
 })();
   </script>
+  <script>
+(function(){
+  try{
+    const b=document.getElementById('callBtn');
+    const box=inp.parentElement;
+    const send=document.getElementById('send')||document.getElementById('sendBtn')||
+      [...box.querySelectorAll('button')].find(x=>x!==b&&x!==mic&&!x.contains(mic));
+    if(send) send.style.display='none';
+
+    b.style.cssText='position:static;width:40px;height:40px;border-radius:50%;border:0;background:#4a7be8;color:#fff;flex:none;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;padding:0';
+    box.appendChild(b);
+
+    const IKON_TELPON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>';
+    const IKON_KIRIM='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    let mode='';
+
+    setInterval(()=>{
+      const ngetik=!!inp.value.trim();
+      const baru=ngetik?'kirim':'telpon';
+      if(baru!==mode){ mode=baru; b.innerHTML=ngetik?IKON_KIRIM:IKON_TELPON; }
+    },150);
+
+    // saat mengetik, tombol ini mengirim pesan, bukan membuka telpon
+    b.addEventListener('click',function(e){
+      if(inp.value.trim()){
+        e.stopImmediatePropagation();
+        if(send) send.click();
+      }
+    },true);
+  }catch(e){}
+})();
+  </script>
 </body>
 </html>
