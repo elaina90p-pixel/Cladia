@@ -15,6 +15,25 @@ const MAX_FILE_CHARS = 4000000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Waktu sekarang (dari jam server) dalam zona waktu pengguna
+function nowText(tz) {
+  let zone = "Asia/Jakarta";
+  try {
+    if (typeof tz === "string" && tz) {
+      new Intl.DateTimeFormat("id-ID", { timeZone: tz });
+      zone = tz;
+    }
+  } catch (e) {}
+  const d = new Date();
+  const tgl = new Intl.DateTimeFormat("id-ID", {
+    timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(d);
+  const jam = new Intl.DateTimeFormat("id-ID", {
+    timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(d).replace(":", ".");
+  return tgl + ", pukul " + jam + " (" + zone + ")";
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -25,7 +44,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "GEMINI_API_KEY belum diatur" });
     }
 
-    const { messages, style } = req.body || {};
+    const { messages, style, tz } = req.body || {};
     if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({ error: "Pesan kosong" });
     }
@@ -49,7 +68,8 @@ export default async function handler(req, res) {
 
     const system =
       "Kamu Cladia, asisten AI yang ramah. Jawab dalam bahasa Indonesia. " +
-      (STYLES[style] || STYLES.santai);
+      (STYLES[style] || STYLES.santai) +
+      " Waktu sekarang: " + nowText(tz) + ". Pakai ini kalau ditanya soal jam, tanggal, atau hari, dan jangan menebak waktu dari hal lain.";
 
     const body = JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
@@ -88,4 +108,4 @@ export default async function handler(req, res) {
     console.error(e);
     res.status(500).json({ error: "Server error: " + e.message });
   }
-        }
+}
