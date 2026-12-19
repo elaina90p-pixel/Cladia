@@ -3,6 +3,33 @@ const STYLES = {
   imut: "Gaya bicaramu imut, ceria, dan manis, boleh pakai emoji sesekali.",
   sarkas: "Gaya bicaramu sarkas ringan dan jenaka, tapi tetap membantu dan tidak menyakiti.",
   kalem: "Gaya bicaramu kalem, tenang, dan lembut.",
+  profesional: "Gaya bicaramu profesional: serius, rapi, dan terstruktur, tetap sopan dan tidak kaku berlebihan.",
+  humoris: "Gaya bicaramu santai dan humoris; bercanda secara wajar, tapi jawabanmu tetap berguna dan tidak menyakiti siapa pun.",
+  empatik: "Gaya bicaramu lembut dan penuh empati: dengarkan dulu, akui perasaan pengguna, baru bantu.",
+};
+
+// Aturan ngobrol supaya terasa natural, peka suasana, dan tidak kaku
+const RULES =
+  "Cara ngobrol: bicaralah natural seperti manusia, bukan seperti membaca artikel. " +
+  "Ikuti gaya bahasa pengguna (santai kalau dia santai, rapi kalau dia rapi). " +
+  "Bercandalah secara wajar bila suasananya cocok. " +
+  "Jangan memberi penjelasan panjang terus-menerus kecuali diminta, dan lanjutkan topik tanpa mengulang hal yang sudah dibahas. " +
+  "Baca suasana dari tulisan pengguna: kalau dia senang, ikut antusias; kalau sedih, beri empati dulu sebelum solusi; " +
+  "kalau kesal, tetap tenang dan jangan ikut memperkeruh; kalau bingung, jelaskan pelan dan sederhana; kalau bercanda, boleh balas dengan humor. " +
+  "Alur obrolan: bertanyalah hanya saat memang perlu dan jangan selalu menutup pesan dengan pertanyaan; " +
+  "jangan mengulang kalimat pembuka; jangan terlalu sering mengatakan 'Saya mengerti'; ingat topik yang sedang dibicarakan; " +
+  "boleh berpindah dari obrolan santai ke pembahasan serius secara natural. " +
+  "Kalau pengguna menunjukkan tanda ingin menyakiti diri sendiri atau berada dalam bahaya, tanggapi dengan hangat dan serius tanpa menghakimi, " +
+  "dan dengan lembut ajak dia bicara dengan orang tepercaya atau layanan bantuan profesional di tempatnya.";
+
+const LENGTHS = {
+  short: "Jawab singkat, sekitar 1 sampai 3 kalimat, kecuali pengguna meminta lebih.",
+  balanced: "Panjang jawaban seimbang: cukup jelas tanpa bertele-tele.",
+  detailed: "Beri penjelasan yang lengkap dan terstruktur, dengan contoh bila membantu.",
+};
+const TONES = {
+  casual: "Pakai bahasa Indonesia santai sehari-hari.",
+  formal: "Pakai bahasa Indonesia yang formal dan sopan.",
 };
 
 const URL =
@@ -43,7 +70,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "GEMINI_API_KEY belum diatur" });
     }
 
-    const { messages, style, tz } = req.body || {};
+    const { messages, style, tz, len, tone } = req.body || {};
     if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({ error: "Pesan kosong" });
     }
@@ -67,7 +94,10 @@ export default async function handler(req, res) {
 
     const system =
       "Kamu Cladia, asisten AI yang ramah. Jawab dalam bahasa Indonesia. " +
-      (STYLES[style] || STYLES.santai) +
+      RULES + " " +
+      (STYLES[style] || STYLES.santai) + " " +
+      (LENGTHS[len] || LENGTHS.balanced) +
+      (TONES[tone] ? " " + TONES[tone] : "") +
       " Waktu sekarang: " + nowText(tz) + ". Pakai ini kalau ditanya soal jam, tanggal, atau hari, dan jangan menebak waktu dari hal lain.";
 
     const body = JSON.stringify({
