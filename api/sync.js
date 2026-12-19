@@ -64,6 +64,6 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: "action tidak dikenal" });
   } catch (e) {console.error(e);
-        return res.status(500).json({ error: String(e.message).slice(0, 70) });
+        return res.status(500).json({ error: "Server error" });
   }
 }
