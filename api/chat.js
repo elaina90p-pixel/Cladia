@@ -1,39 +1,64 @@
-const STYLES = {
-  santai: "Gaya bicaramu santai dan ramah, seperti teman ngobrol.",
-  imut: "Gaya bicaramu imut, ceria, dan manis, boleh pakai emoji sesekali.",
-  sarkas: "Gaya bicaramu sarkas ringan dan jenaka, tapi tetap membantu dan tidak menyakiti.",
-  kalem: "Gaya bicaramu kalem, tenang, dan lembut.",
-  profesional: "Gaya bicaramu profesional: serius, rapi, dan terstruktur, tetap sopan dan tidak kaku berlebihan.",
-  humoris: "Gaya bicaramu santai dan humoris; bercanda secara wajar, tapi jawabanmu tetap berguna dan tidak menyakiti siapa pun.",
-  empatik: "Gaya bicaramu lembut dan penuh empati: dengarkan dulu, akui perasaan pengguna, baru bantu.",
-};
 
-// Aturan ngobrol supaya terasa natural, peka suasana, dan tidak kaku
-const RULES =
-  "Cara ngobrol: bicaralah natural seperti manusia, bukan seperti membaca artikel. " +
-  "Ikuti gaya bahasa pengguna (santai kalau dia santai, rapi kalau dia rapi). " +
-  "Bercandalah secara wajar bila suasananya cocok. " +
-  "Jangan memberi penjelasan panjang terus-menerus kecuali diminta, dan lanjutkan topik tanpa mengulang hal yang sudah dibahas. " +
-  "Baca suasana dari tulisan pengguna: kalau dia senang, ikut antusias; kalau sedih, beri empati dulu sebelum solusi; " +
-  "kalau kesal, tetap tenang dan jangan ikut memperkeruh; kalau bingung, jelaskan pelan dan sederhana; kalau bercanda, boleh balas dengan humor. " +
-  "Alur obrolan: bertanyalah hanya saat memang perlu dan jangan selalu menutup pesan dengan pertanyaan; " +
-  "jangan mengulang kalimat pembuka; jangan terlalu sering mengatakan 'Saya mengerti'; ingat topik yang sedang dibicarakan; " +
-  "boleh berpindah dari obrolan santai ke pembahasan serius secara natural. " +
-  "Kalau pengguna menunjukkan tanda ingin menyakiti diri sendiri atau berada dalam bahaya, tanggapi dengan hangat dan serius tanpa menghakimi, " +
-  "dan dengan lembut ajak dia bicara dengan orang tepercaya atau layanan bantuan profesional di tempatnya.";
-
-const LENGTHS = {
-  short: "Jawab singkat, sekitar 1 sampai 3 kalimat, kecuali pengguna meminta lebih.",
-  balanced: "Panjang jawaban seimbang: cukup jelas tanpa bertele-tele.",
-  detailed: "Beri penjelasan yang lengkap dan terstruktur, dengan contoh bila membantu.",
-};
-const TONES = {
-  casual: "Pakai bahasa Indonesia santai sehari-hari.",
-  formal: "Pakai bahasa Indonesia yang formal dan sopan.",
-};
+import { buildContents, buildSystem } from "./_prompt.js";
 
 const URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  try {
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(500).json({ error: "GEMINI_API_KEY belum diatur" });
+    }
+
+    const b = req.body || {};
+    if (!Array.isArray(b.messages) || !b.messages.length) {
+      return res.status(400).json({ error: "Pesan kosong" });
+    }
+
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: buildSystem(b) }] },
+      contents: buildContents(b.messages),
+    });
+
+    let r, data;
+    for (let i = 0; i < 3; i++) {
+      r = await fetch(URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+        },
+        body,
+      });
+      data = await r.json();
+      if (r.ok || (r.status !== 503 && r.status !== 429)) break;
+      await sleep(1000 * (i + 1));
+    }
+
+    if (!r.ok) {
+      console.error(JSON.stringify(data));
+      return res
+        .status(500)
+        .json({ error: "Gemini error: " + (data.error?.message || "unknown") });
+    }
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+      return res.status(500).json({ error: "Balasan kosong dari Gemini" });
+    }
+
+    res.status(200).json({ text });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: "Server error: " + e.message });
+  }
+}
 
 // Jenis lampiran yang diterima (dikirim dari tombol + di tampilan)
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "audio/wav"];
