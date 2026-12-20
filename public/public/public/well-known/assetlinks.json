@@ -1,8 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.vercel.cladia_gilt.twa",
-    "sha256_cert_fingerprints": ["35:AF:31:78:50:5B:FF:54:DC:E5:38:7B:6A:B7:CF:3B:50:01:3B:24:9C:57:61:1A:00:DE:47:7D:40:6B:47:4C"]
-  }
-}]
