@@ -1,6 +1,6 @@
 (function () {
-  const SB_URL = "ISI_URL_PROJECT";
-  const SB_KEY = "ISI_ANON_KEY";
+  const SB_URL = "https://ngvoinqtqijnrvtowjyw.supabase.co";
+  const SB_KEY = "sb_publishable_U4vc85Kja9X-fTC5JOMpNQ_ZWtua0Xd;
   let sb;
 
   const st = document.createElement("style");
