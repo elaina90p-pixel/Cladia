@@ -19,7 +19,7 @@ const $ = (s, p = document) => p.querySelector(s);
 const bC = 'display:block;width:100%;padding:12px;margin:8px 0;border-radius:12px;border:0;background:#6d28d9;color:#fff;font-size:16px';
 const iC = 'width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#15152b;color:#fff;font-size:16px;box-sizing:border-box';
 const panel = document.createElement('div');
-panel.style.cssText = 'position:fixed;inset:0;background:#0b0b1a;color:#fff;z-index:9999;display:none;overflow:auto;padding:16px;font-family:sans-serif';
+panel.style.cssText = 'position:fixed;inset:0;background:#0b0b1a;color:#fff;z-index:99999;display:none;overflow:auto;padding:16px;font-family:sans-serif';
 document.body.append(panel);
 const view = h => { panel.innerHTML = '<button id="x" style="float:right;font-size:20px;background:none;border:0;color:#fff">✕</button>' + h; $('#x', panel).onclick = () => panel.style.display = 'none'; };
 window.openSafetyFeature = () => { panel.style.display = 'block'; home(); };
@@ -39,7 +39,7 @@ function banner(on) {
   if (!on) { b && b.remove(); return; }
   if (!b) {
     b = document.createElement('div'); b.id = 'lcBan';
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:8px;background:#6d28d9;color:#fff;text-align:center;z-index:10000;font:14px sans-serif';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:8px;background:#6d28d9;color:#fff;text-align:center;z-index:100000;font:14px sans-serif';
     b.onclick = () => { panel.style.display = 'block'; sharingView(); };
     document.body.appendChild(b);
   }
@@ -66,4 +66,61 @@ async function stop() {
 function sendSOS() {
   navigator.geolocation.getCurrentPosition(async p => {
     const { data: { user } } = await sb.auth.getUser();
-    sos = true; setTimeout(() => sos =
+    sos = true; setTimeout(() => sos = false, 600000);
+    await sb.from('locations').upsert({ pair_id: pairId, user_id: user.id,
+      lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy,
+      is_sos: true, updated_at: new Date().toISOString() });
+    alert('SOS terkirim 🚨');
+  }, () => alert('Aktifkan izin lokasi dulu'), { enableHighAccuracy: true });
+}
+function sharingView() {
+  view(`<h3>📍 Lokasi sedang dibagikan</h3>
+  <button id="s" style="${bC};background:#dc2626">🚨 SOS</button>
+  <button id="p" style="${bC};background:#333">Berhenti berbagi</button>`);
+  $('#s', panel).onclick = sendSOS; $('#p', panel).onclick = stop;
+}
+function senderView() {
+  if (pairId) return sharingView();
+  view(`<h3>Masukkan kode kontak darurat</h3><input id="c" placeholder="KODE" style="${iC}">
+  <p style="opacity:.8">Minta kode ini dari kontak darurat pilihanmu. Lokasi HP ini akan dikirim ke dia selama kamu mengizinkan. Bisa berhenti kapan saja.</p>
+  <button id="ok" style="${bC}">Setuju & mulai bagikan</button><p id="m"></p>`);
+  $('#ok', panel).onclick = async () => {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; }
+      const { data, error } = await sb.rpc('join_pair', { c: $('#c', panel).value.trim().toUpperCase() });
+      if (error || !data) throw new Error('Kode tidak valid atau sudah dipakai');
+      pairId = data; localStorage.setItem('lc_pair', pairId);
+      await start(); sharingView();
+    } catch (e) { $('#m', panel).textContent = e.message; }
+  };
+}
+
+/* ===== KONTAK DARURAT ===== */
+let map, marks = {}, chan;
+async function ownerView() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session || session.user.is_anonymous) return loginView();
+  mapView();
+}
+function loginView() {
+  view(`<h3>Masuk sebagai kontak darurat</h3>
+  <input id="e" type="email" placeholder="Email" style="${iC}">
+  <input id="pw" type="password" placeholder="Password (min 6)" style="${iC}">
+  <button id="li" style="${bC}">Masuk</button>
+  <button id="su" style="${bC};background:#333">Daftar</button><p id="m"></p>`);
+  const go = async fn => {
+    const { error } = await sb.auth[fn]({ email: $('#e', panel).value, password: $('#pw', panel).value });
+    if (error) $('#m', panel).textContent = error.message; else mapView();
+  };
+  $('#li', panel).onclick = () => go('signInWithPassword');
+  $('#su', panel).onclick = () => go('signUp');
+}
+function draw(r, fit) {
+  const k = r.pair_id + r.user_id;
+  if (marks[k]) map.removeLayer(marks[k]);
+  const m = L.circleMarker([r.lat, r.lng], { radius: 10, color: r.is_sos ? '#dc2626' : '#6d28d9', fillOpacity: .8 }).addTo(map);
+  m.bindPopup((r.is_sos ? '🚨 SOS! ' : '') + 'Update: ' + new Date(r.updated_at).toLocaleTimeString());
+  marks[k] = m;
+  if (r.is_sos) { m.openPopup(); map.setView([r.lat, r.lng], 16); alert('🚨 SOS diterima!'); }
+  else if (fit) map.set
