@@ -1,15 +1,18 @@
 (function() {
-  const btn = document.createElement('button');
-  btn.textContent = 'CEK3';
-  btn.style.cssText = 'position:fixed;top:10px;right:10px;z-index:999999;padding:10px;background:red;color:#fff;border:0;border-radius:8px';
-  btn.onclick = () => {
-    const iframes = document.querySelectorAll('iframe').length;
-    const shadowHosts = Array.from(document.querySelectorAll('*')).filter(el => el.shadowRoot).length;
-    const totalEl = document.querySelectorAll('*').length;
-    const bodyTextSample = document.body.innerText.slice(0, 150);
-    alert('Iframe: ' + iframes + ' | Shadow DOM: ' + shadowHosts +
-      ' | Total elemen: ' + totalEl +
-      ' | Contoh teks body: ' + bodyTextSample);
+function trySisip() {
+  const target = document.querySelector('button[data-go="about"]');
+  if (!target || target.dataset.lcDone) return;
+  target.dataset.lcDone = '1';
+  const baru = document.createElement('button');
+  baru.innerHTML = '🛡️ Keselamatan Pengguna';
+  baru.setAttribute('style', target.getAttribute('style') || '');
+  baru.className = target.className;
+  baru.onclick = (e) => {
+    e.stopPropagation();
+    window.openSafetyFeature ? window.openSafetyFeature() : alert('Fitur belum siap');
   };
-  document.body.appendChild(btn);
+  target.insertAdjacentElement('beforebegin', baru);
+}
+new MutationObserver(trySisip).observe(document.body, { childList: true, subtree: true });
+trySisip();
 })();
