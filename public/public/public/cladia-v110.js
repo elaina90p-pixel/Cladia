@@ -18,6 +18,7 @@
       ':root[data-theme="aurora"] .comp{background:rgba(24,16,72,.82)}',
       ':root[data-theme="aurora"] #drawer{background:rgba(12,8,38,.97)}',
       /* Gaya rancangan Astra: bola kosmik, gelembung ungu, kartu jawaban gelap */
+      '.hint .qh,.hint .quick{display:none}',
       '.orb{display:none}',
       ':root[data-theme="aurora"] .orb{display:block;width:120px;height:120px;border-radius:50%;margin:4px auto 16px;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 18%),radial-gradient(circle at 70% 78%,rgba(56,189,248,.9),transparent 55%),conic-gradient(from 210deg,#f0abfc,#a78bfa,#60a5fa,#c4b5fd,#f0abfc);box-shadow:0 0 40px rgba(167,139,250,.55),inset -8px -10px 24px rgba(30,27,75,.55)}',
       ':root[data-theme="aurora"]:not(.lite) .orb{animation:cl-fl 6s ease-in-out infinite}',
@@ -62,8 +63,6 @@
       o.className = 'orb';
       h.insertBefore(o, big);
       t.textContent = 'Selamat datang kembali! Ada yang bisa kubantu?';
-      var qh = h.querySelector('.qh');
-      if (qh) qh.textContent = 'Jelajahi';
     }
     var shAsli = window.showHint;
     if (typeof shAsli === 'function') {
