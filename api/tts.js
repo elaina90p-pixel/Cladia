@@ -26,4 +26,14 @@ module.exports = async (req, res) => {
       });
       type = 'audio/wav';
     }
-    if (!r.ok) { console.error('tts status', r.status); return res.status(502).json({ error: 'Suara gagal dibuat' });
+    if (!r.ok) { console.error('tts status', r.status); return res.status(502).json({ error: 'Suara gagal dibuat (' + r.status + ')' });
+    }
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).send(buf);
+  } catch (e) {
+    console.error('tts error', e);
+    return res.status(500).json({ error: 'Suara error: ' + String((e && e.message) || e).slice(0, 80) });
+  }
+};
