@@ -1,4 +1,5 @@
 import { buildContents, buildSystem } from "./_prompt.js";
+import { guard } from "./_limit.js";
 
 const URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse";
@@ -10,6 +11,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
+  if (!guard(req, res, "chat-stream", [{ windowMs: 60000, max: 20 }, { windowMs: 86400000, max: 600 }])) return;
 
   try {
     if (!process.env.GEMINI_API_KEY) {
@@ -19,6 +21,9 @@ export default async function handler(req, res) {
     const b = req.body || {};
     if (!Array.isArray(b.messages) || !b.messages.length) {
       return res.status(400).json({ error: "Pesan kosong" });
+    }
+    if (b.messages.length > 80) {
+      return res.status(400).json({ error: "Terlalu banyak pesan" });
     }
 
     const body = JSON.stringify({
