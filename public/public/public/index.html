@@ -1071,27 +1071,46 @@ function startTalk(){ if (!rec) return; talkMode = true; emptyRounds = 0; listen
 function stopTalk(){
   talkMode = false; emptyRounds = 0; speakId++; speaking = false; talk.classList.remove('on'); mic.classList.remove('rec');
   keepAwake(false);
+  clearTimeout(holdTimer); holdTimer = null;
   try { rec.stop(); } catch(e){}
   try { speechSynthesis.cancel(); } catch(e){}
   if (cloudAudio) { cloudAudio.pause(); cloudAudio = null; }
   inp.placeholder = 'Balas Cladia';
 }
-function listen(){
+var holdTimer = null, lastSend = 0;
+function listen(more){
   if (!talkMode || busy || speaking || mic.classList.contains('rec')) return;
-  base = ''; inp.value = ''; voiceInput = false; autosize();
+  if (more) { base = inp.value.trim(); }
+  else { base = ''; inp.value = ''; voiceInput = false; autosize(); }
   mic.classList.add('rec'); inp.placeholder = 'Mendengarkan…';
   try { rec.start(); listenFails = 0; }
   catch(e){
     mic.classList.remove('rec');
     if (++listenFails >= 5) { stopTalk(); flash('Tidak bisa mulai mendengarkan. Coba lagi ya.'); }
-    else setTimeout(listen, 600);
+    else setTimeout(() => listen(more), 600);
   }
 }
 function talkAfterListen(){
   if (!talkMode || busy || speaking) return;
-  if (voiceInput && inp.value.trim()) { emptyRounds = 0; go(); return; }
-  if (++emptyRounds >= 3) { stopTalk(); return; }
+  if (Date.now() - lastSend < 1500) return;
+  if (voiceInput && inp.value.trim()) {
+    emptyRounds = 0;
+    if (holdTimer) return;
+    holdTimer = setTimeout(() => {
+      holdTimer = null; lastSend = Date.now();
+      try { rec.stop(); } catch(e){}
+      go();
+    }, 1200);
+    listen(true);
+    return;
+  }
+  if (++emptyRounds >= 6) { stopTalk(); return; }
   setTimeout(listen, 300);
+}
+if (rec) {
+  const _res = rec.onresult;
+  rec.onresult = e => { clearTimeout(holdTimer); holdTimer = null; _res(e); };
+}
 }
 
 const memText = document.getElementById('memText'), memBtns = document.getElementById('memBtns');
