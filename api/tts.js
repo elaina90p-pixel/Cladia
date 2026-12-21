@@ -1,8 +1,11 @@
-module.exports = async (req, res) => {
+import { guard } from './_limit.js';
+
+export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!guard(req, res, 'tts', [{ windowMs: 60000, max: 40 }, { windowMs: 86400000, max: 800 }])) return;
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const text = String((body && body.text) || '').trim().slice(0, 900);
+  const text = String((body && body.text) || '').trim().slice(0, 400);
   if (!text) return res.status(400).json({ error: 'Teks kosong' });
   const env = process.env;
   try {
@@ -36,4 +39,4 @@ module.exports = async (req, res) => {
     console.error('tts error', e);
     return res.status(500).json({ error: 'Suara error: ' + String((e && e.message) || e).slice(0, 80) });
   }
-};
+}
