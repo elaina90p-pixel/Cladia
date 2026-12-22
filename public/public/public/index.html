@@ -2125,5 +2125,30 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', ()=>navigato
   } catch (e) {}
 })();
 </script>
+  <script>
+window.addEventListener('load', () => {
+  // cari area chat (area scroll paling tinggi)
+  const area = [...document.querySelectorAll('*')]
+    .filter(e => /(auto|scroll)/.test(getComputedStyle(e).overflowY))
+    .sort((a, b) => b.clientHeight - a.clientHeight)[0];
+  if (!area) return;
+
+  const hitungJarak = () => area.scrollHeight - area.scrollTop - area.clientHeight;
+  let tinggi = area.clientHeight;
+  let jarak = hitungJarak(); // jarak dari bawah
+
+  area.addEventListener('scroll', () => {
+    if (area.clientHeight === tinggi) jarak = hitungJarak();
+  }, { passive: true });
+
+  new ResizeObserver(() => {
+    tinggi = area.clientHeight;
+    area.scrollTo({
+      top: area.scrollHeight - tinggi - jarak,
+      behavior: 'instant'
+    });
+  }).observe(area);
+});
+  </script>
 </body>
 </html>
