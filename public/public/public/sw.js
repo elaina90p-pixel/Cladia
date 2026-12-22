@@ -11,7 +11,7 @@ const NET_TIMEOUT = 2500;             // ms. Kalau server lebih lambat dari ini,
 // File inti yang disimpan saat app pertama kali dibuka
 const PRECACHE = [
   "/", "/cladia-v110.css", "/cladia-v110.js", "/cladia-smooth.css", "/cladia-smooth.js",
-  "/location-connect.js", "/daily-companion.js", "/notif.js", "/manifest.webmanifest", "/icon-192.png",
+  "/location-connect.js", "/daily-companion.js", "/notif.js", "/manifest.webmanifest", "/icon-192.png", "/icon-192.png?v=3",
 ];
 const MEDIA_RE = /\.(png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf)$/i;
 
@@ -80,7 +80,10 @@ function staleWhileRevalidate(event, req, cacheName) {
     return res;
   }).catch(() => null);
   event.waitUntil(update);
-  return caches.match(req).then((hit) => hit || update.then((res) => res || offlineResponse(false)));
+  // Cari yang persis sama; kalau tidak ada, cari yang sama tanpa melihat bagian ?v=...
+  return caches.match(req)
+    .then((hit) => hit || caches.match(req, { ignoreSearch: true }))
+    .then((hit) => hit || update.then((res) => res || offlineResponse(false)));
 }
 
 self.addEventListener("fetch", (event) => {
